@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solar Flare Run | Glacier Caves</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: #050609;
+      color: #ffe8ac;
+      font: bold 1rem system-ui, sans-serif;
+    }
+    canvas {
+      width: min(100vw, 177.77778vh);
+      height: min(56.25vw, 100vh);
+      outline: none;
+    }
+    #loading {
+      position: absolute;
+      text-align: center;
+      width: min(90vw, 34rem);
+    }
+    h1 { font-size: clamp(1.5rem, 6vw, 3.5rem); margin: 0; text-transform: uppercase; }
+    progress { width: 85%; height: 1rem; margin: 1.5rem 0; accent-color: #ffc43e; }
+    #status { color: #3befd3; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" width="1280" height="720" tabindex="0" aria-label="Solar Flare Run"></canvas>
+  <div id="loading" role="status">
+    <h1>Solar Flare Run</h1>
+    <progress max="1" value="0" aria-label="Loading game"></progress>
+    <div id="status">Loading game...</div>
+    <p>Use a keyboard to play. Click or press a key for sound.</p>
+  </div>
+  <script src="Build/WebGL.loader.js"></script>
+  <script>
+    const canvas = document.getElementById("unity-canvas");
+    const progress = document.querySelector("progress");
+    const message = document.getElementById("status");
+    function failed(error) {
+      console.error(error);
+      progress.hidden = true;
+      message.textContent = "Could not start the game. Reload the page in a desktop browser with WebGL 2 enabled.";
+    }
+    if (typeof createUnityInstance !== "function") {
+      failed("Unity loader unavailable");
+    } else {
+      createUnityInstance(canvas, {
+        dataUrl: "Build/WebGL.data.unityweb",
+        frameworkUrl: "Build/WebGL.framework.js.unityweb",
+        codeUrl: "Build/WebGL.wasm.unityweb",
+        companyName: "Ori and Amit",
+        productName: "Solar Flare Run",
+        productVersion: "1.0",
+        devicePixelRatio: Math.min(window.devicePixelRatio, 2)
+      }, value => {
+        progress.value = value;
+        message.textContent = "Loading game... " + Math.round(value * 100) + "%";
+      }).then(() => {
+        document.getElementById("loading").remove();
+        canvas.focus();
+      }).catch(failed);
+    }
+  </script>
+</body>
+</html>
