@@ -2,12 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Solar Flare Run | Levels 3-6</title>
   <style>
+    html, body, canvas {
+      touch-action: none;
+      overscroll-behavior: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
     body {
       margin: 0;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       display: grid;
       place-items: center;
@@ -18,7 +26,13 @@
     canvas {
       width: min(100vw, 177.77778vh);
       height: min(56.25vw, 100vh);
+      width: min(100vw, 177.77778dvh);
+      height: min(56.25vw, 100dvh);
       outline: none;
+    }
+    #rotate { display: none; }
+    @media (orientation: portrait) and (pointer: coarse) {
+      #rotate { display: block; position: absolute; bottom: 8%; text-align: center; }
     }
     #loading {
       position: absolute;
@@ -36,17 +50,24 @@
     <h1>Solar Flare Run</h1>
     <progress max="1" value="0" aria-label="Loading game"></progress>
     <div id="status">Loading game...</div>
-    <p>Use a keyboard to play. Click or press a key for sound.</p>
+    <p>Choose JOYSTICK or DRAG for touch controls. Tap, click or press a key for sound.</p>
   </div>
+  <p id="rotate">Rotate your device for a larger play area.</p>
   <script src="Build/WebGL.loader.js"></script>
   <script>
     const canvas = document.getElementById("unity-canvas");
+    canvas.addEventListener("contextmenu", event => event.preventDefault());
+    canvas.addEventListener("touchstart", event => {
+      canvas.focus({ preventScroll: true });
+      // Suppress synthetic clicks without stopping Unity's multi-touch events.
+      event.preventDefault();
+    }, { passive: false });
     const progress = document.querySelector("progress");
     const message = document.getElementById("status");
     function failed(error) {
       console.error(error);
       progress.hidden = true;
-      message.textContent = "Could not start the game. Reload the page in a desktop browser with WebGL 2 enabled.";
+      message.textContent = "Could not start the game. Reload the page in a browser with WebGL 2 enabled.";
     }
     if (typeof createUnityInstance !== "function") {
       failed("Unity loader unavailable");
